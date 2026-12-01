@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { Button, Badge, Card, FieldLabel, Input, Select, LockIcon } from "../components/ui"
 import { money, SIZES } from "../components/billingView"
+import { DesignUpload, type DesignSelection } from "../components/DesignUpload"
 import { useBillingStore } from "../store/billingStore"
 import { calculatePricing, maskPhone } from "../lib/billing"
 import { getToday } from "../config"
@@ -38,6 +39,7 @@ export function WalkIn() {
     deliveryAddress: "",
   })
   const [quantities, setQuantities] = useState<Record<string, number>>(EMPTY_QTY)
+  const [design, setDesign] = useState<DesignSelection>({})
   const [success, setSuccess] = useState("")
   const [savedOrderId, setSavedOrderId] = useState("")
   const [error, setError] = useState("")
@@ -138,7 +140,12 @@ export function WalkIn() {
         deliveryAddress: form.claimMethod === "Delivery" ? form.deliveryAddress : undefined,
       })
       setSavedOrderId(order.id)
-      setSuccess("Order created. Record the downpayment in Billing; the design goes to the Admin Portal for review.")
+      setSuccess(
+        design.front
+          ? `Order created. Design sent to the Admin Portal for review (${[design.front, design.back].filter(Boolean).map((file) => file!.name).join(", ")}). Record the downpayment in Billing.`
+          : "Order created. Record the downpayment in Billing; attach the design when the customer sends it.",
+      )
+      setDesign({})
       setError("")
       setQuantities(EMPTY_QTY)
     } catch (reason) {
@@ -378,6 +385,8 @@ export function WalkIn() {
             </div>
           )}
         </div>
+        <div className="my-4 border-t border-stone-200" />
+        <DesignUpload value={design} onChange={setDesign} />
         <div className="my-4 border-t border-stone-200" />
         <FieldLabel>Size and Quantity</FieldLabel>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9">

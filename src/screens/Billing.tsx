@@ -153,6 +153,8 @@ export function Billing({ initialOrderId }: { initialOrderId?: string } = {}) {
                   onClick={() => {
                     setMethod(item)
                     setConfirmCash(false)
+                    // A reference code belongs to one payment method.
+                    if (item !== method) setReferenceCode("")
                   }}
                   className={`choice-card ${method === item ? "selected" : ""}`}
                 >

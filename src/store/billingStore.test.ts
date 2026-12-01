@@ -808,7 +808,7 @@ describe("billing store actions", () => {
             orderId: order.id,
             stage: "Cutting",
             staffId: "staff-001",
-            at: "2026-11-19T10:00:00.000Z",
+            at: "2026-11-06T10:00:00.000Z",
             via: "Manual entry",
           }),
         ],

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Badge, Button, Card, FieldLabel, Input, LockIcon } from "../components/ui"
-import { customerFor, money, orderItemSummary, orderPieces, orderTotal } from "../components/billingView"
+import { customerFor, money, orderItemSummary, orderTotal } from "../components/billingView"
 import { getPaidTotal, getRemainingBalance, isReadyForClaim, maskPhone } from "../lib/billing"
 import { useBillingStore } from "../store/billingStore"
 import type { ClaimMethod, Order } from "../types"
@@ -117,7 +117,7 @@ export function Claim({ onOpenBilling }: { onOpenBilling: (orderId: string) => v
               <p className="mt-1 text-sm font-bold">{customer?.name}</p>
               <p className="text-sm text-stone-600">{customer ? maskPhone(customer.phone) : ""}</p>
               <p className="mt-1 text-sm text-stone-600">
-                {orderItemSummary(data, order)} · {orderPieces(order)} pcs
+                {orderItemSummary(data, order)}
               </p>
             </div>
             <Badge tone="green">{order.status}</Badge>

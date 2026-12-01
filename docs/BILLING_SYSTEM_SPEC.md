@@ -138,7 +138,7 @@ Put all of this in pure functions in `src/lib/billing.ts` so it is easy to test.
   - Real system: `https://neroconnect.local/scan/NPS-20261106-002`
   - Mockup: `<SCAN_BASE_URL>#/scan/NPS-20261106-002`, using hash routing so it works without a server. `SCAN_BASE_URL` lives in `config.ts` (default: `window.location.origin`).
   - Pure function `buildScanLink(orderId)` and `parseScanLink(urlOrText)` in `billing.ts`. `parseScanLink` also accepts a bare Order ID (from the manual field or a handheld scanner that types the ID).
-- Generate the QR image with `qrcode.react` (generation only). Show it on the order card and in the detail drawer, with the readable Order ID beside it and a **"Print QR tag"** button that opens a print-friendly view (QR, Order ID, customer, pieces, deadline).
+- Generate the QR image with `qrcode.react` (generation only). Show it on the order card and in the detail drawer, with the readable Order ID beside it. **Clicking the small QR on a board card opens the large printable QR tag**; the drawer also has a **"Print QR tag"** button that opens a print-friendly view (QR, Order ID, customer, pieces, deadline).
 - Staff can also type the Order ID or number into the **"QR Code / Number"** field to find the order.
 - NPC number format: `NPC-B-NNNNNN` for members enrolled at the counter, `NPC-P-NNNNNN` for members enrolled in the Customer Portal (separate prefixes so numbers issued offline never collide, REQ-4.8-03). Counter numbers continue from the highest existing `NPC-B` number.
 
@@ -161,17 +161,18 @@ How a stage gets updated:
 2. The link opens the **NeroConnect scan page** (`/scan/<OrderID>`) in the phone's browser. If the staff member is not signed in on that phone, show the sign-in (email or name and password, mock), then return to the same scan page automatically.
 3. The scan page shows the **order card**: Order ID, customer, pieces, deadline, current stage, and the progress tracker.
 4. The page knows **who** (the signed-in staff member) and **which station** (see below), and **verifies the order is waiting at that station**.
-5. If it matches, show one large button: **"Mark [stage] done and move to [next stage]"**. The staff member taps it. The system records the staff member, the completed stage and the time, and advances the order one stage.
+5. **Each station has its own device.** If the order is waiting at that device's station, the stage is **completed immediately on scan, with no extra tap**: the system records the staff member, the completed stage and the time, and advances the order one stage. (A repeat scan finds the order already at the next station, so it is blocked with the wrong-station message and never advances twice.)
 6. Show a clear success screen ("Cutting done. Moved to Printing/Sewing.") with a "Scan next order" hint. The Order Lifecycle board and the Customer Portal's Order Tracking show the new stage.
 
-Station selection:
-- A **station picker** (Cutting, Printing/Sewing, Heat Press, Quality Control) appears at the top of the scan page and is **remembered on that phone**. Staff choose it once at the start of a shift.
+Station selection (one device per station):
+- The scan page puts the **scanned order and its one action button first**. Below it, a compact **"Your station (this shift)"** line shows the station and the signed-in staff member, with a **Change station** button. The station (Cutting, Printing/Sewing, Heat Press, Quality Control) is **remembered on that phone**: the picker opens automatically only on the phone's first visit, so staff choose it once at the start of a shift.
+- The manual **"QR Code / Number"** box is hidden behind a "QR code won't scan? Type the Order ID instead" link (shown open when the page was opened by manual entry).
 - Show the selected station and the signed-in staff member on every scan result.
 - (Optional, if the Admin Portal team assignment is shared later: default the station from the employee's team.)
 
 Blocking rules (button disabled, with a clear message, nothing changes):
 - **Unknown order:** "Order not found. Check the QR code or enter the Order ID."
-- **Wrong station:** "This order is at [current stage]. Switch to the [current stage] station to update it."
+- **Wrong station:** "This order is at [current stage]. Scan it at the [current stage] station."
 - **Not released:** the design-approval or downpayment message above.
 - **Ready for Pickup, Ready for Delivery or Claimed:** "This order has finished production."
 - **Not signed in:** sign in first, then continue (do not lose the scanned link).
@@ -201,7 +202,7 @@ Limits to state in the paper (mockup only):
 
 ### 4.6 Commission
 - Flat **₱20 per piece**: `amount = totalPieces * 20`, posted to the order's Sales Person when the order is **Claimed and fully paid**.
-- Summary view: Today / This Week toggle, a table per staff member (pieces, commission), and a total.
+- Summary view shows **only the signed-in staff member's own commission** (same rule as the Admin Portal; the Admin sees everyone's there): Today / This Week toggle, totals (orders, pieces, commission), and a list of their entries (posted date, Order ID, customer, pieces, amount). Staff who are not sales persons see a short note instead.
 - Sales Person is **required** on every order (dropdown of staff).
 
 ### 4.7 NPC membership
@@ -221,7 +222,7 @@ Limits to state in the paper (mockup only):
 
 ## 5. Screens to finish (checklist)
 
-1. Walk-in Order Entry (customer lookup, locked price, size grid XS to 5XL, total quantity, line total, sales person, claim method and delivery address)
+1. Walk-in Order Entry (customer lookup, locked price, size grid XS to 5XL, total quantity, line total, sales person, claim method and delivery address, design file upload: front and optional back, PNG/JPG/WebP up to 10 MB at 1000 × 1000 to 5000 × 5000 pixels (same limits as the Customer Portal), attached by staff for the customer and sent to Admin Design Review; display only in the mockup, not saved with the order)
 2. NPC Lookup / Walk-in Enrollment (manual entry only; no camera)
 3. Billing (payment method, reference code, downpayment, remaining balance, Non-VAT Sales Invoice toggle, itemized totals from the locked breakdown)
 4. Order Lifecycle board (an "Awaiting release" row listing what each order still needs, four numbered columns, QR image and "Update stage" on each card, "QR Code / Number" field, printable QR tag)
@@ -266,7 +267,7 @@ Provide `src/data/seed.ts` with: 5 staff (including sales people, with the same 
 - [ ] NPC tiers upgrade automatically at 20 / 50 / 100 points.
 - [ ] Each order's QR code encodes a scan link (`/scan/<OrderID>`) and shows the readable Order ID.
 - [ ] Opening the scan link shows the order card, the signed-in staff member and the selected station.
-- [ ] "Mark done" is enabled only when the station matches the order's current stage, and moves the order one stage forward.
+- [ ] Scanning completes the stage immediately only when the device's station matches the order's current stage, and moves the order one stage forward; a repeat scan does not advance it again.
 - [ ] Wrong station, unknown order, not started, and finished orders are blocked with a clear message.
 - [ ] Each transition records staff, completed stage and time, and appears in the order detail drawer.
 - [ ] A signed-out phone signs in and returns to the same scan page.

@@ -46,7 +46,7 @@ export function getProductionBlockMessage(
     case "unknown-order":
       return "Order not found. Check the QR code or enter the Order ID."
     case "wrong-station":
-      return `This order is at ${currentStage ?? "an unknown stage"}. Switch to the ${currentStage ?? "correct"} station to update it.`
+      return `This order is at ${currentStage ?? "an unknown stage"}. Scan it at the ${currentStage ?? "correct"} station.`
   }
 }
 

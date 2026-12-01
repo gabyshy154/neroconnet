@@ -40,7 +40,7 @@ describe("production station rules", () => {
   it("blocks orders at the wrong station with the current station in the message", () => {
     expect(getProductionBlockReason(order, "Cutting")).toBe("wrong-station")
     expect(getProductionBlockMessage("wrong-station", order.stage)).toBe(
-      "This order is at Printing/Sewing. Switch to the Printing/Sewing station to update it.",
+      "This order is at Printing/Sewing. Scan it at the Printing/Sewing station.",
     )
   })
 

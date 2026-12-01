@@ -20,6 +20,7 @@ import {
   staffFor,
 } from "../components/billingView"
 import { useBillingStore } from "../store/billingStore"
+import { QrTagPreview } from "../components/QrTagPreview"
 import type { OrderStatus } from "../types"
 
 const ORDER_STATUSES: OrderStatus[] = [
@@ -373,62 +374,11 @@ export function Orders() {
         </div>
       )}
       {printTagOpen && selectedOrder && (
-        <div
-          className="qr-tag-preview-backdrop"
-          onClick={() => setPrintTagOpen(false)}
-        >
-          <section
-            className="qr-tag-preview qr-tag-print-view"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="qr-tag-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <header className="qr-tag-preview-header">
-              <div>
-                <span className="eyebrow">Production QR tag preview</span>
-                <h2 id="qr-tag-title" className="mt-1 text-lg font-black">
-                  {selectedOrder.id}
-                </h2>
-              </div>
-              <Button
-                type="button"
-                tone="secondary"
-                onClick={() => setPrintTagOpen(false)}
-              >
-                Close
-              </Button>
-            </header>
-            <div className="qr-tag-print-content">
-              <QRCodeSVG
-                value={buildScanLink(selectedOrder.id)}
-                size={220}
-                level="M"
-                title={`QR code for ${selectedOrder.id}`}
-                className="qr-tag-code"
-              />
-              <div className="qr-tag-details">
-                <span className="eyebrow">Production order</span>
-                <h2>{selectedOrder.id}</h2>
-                <p><strong>Customer</strong><span>{customerFor(data, selectedOrder.customerId)?.name ?? "Unknown customer"}</span></p>
-                <p><strong>Pieces</strong><span>{selectedPricing?.totalPieces ?? 0}</span></p>
-                <p><strong>Deadline</strong><span>{selectedOrder.deadline}</span></p>
-              </div>
-            </div>
-            <div className="qr-tag-print-actions">
-              <Button
-                type="button"
-                tone="secondary"
-                onClick={() => setPrintTagOpen(false)}
-              >
-                Cancel
-              </Button>
-              <Button type="button" onClick={() => window.print()}>
-                Print QR tag
-              </Button>
-            </div>
-          </section>
-        </div>
+        <QrTagPreview
+          order={selectedOrder}
+          customerName={customerFor(data, selectedOrder.customerId)?.name}
+          onClose={() => setPrintTagOpen(false)}
+        />
       )}
     </div>
   )

@@ -1,3 +1,4 @@
+import { useState } from "react"
 import type { BillingData } from "../store/billingStore"
 import type { Order } from "../types"
 import { QRCodeSVG } from "qrcode.react"
@@ -6,6 +7,7 @@ import { navigateToProductionScan } from "../lib/production"
 import { Badge, Button } from "./ui"
 import { getToday } from "../config"
 import { orderItemSummary, staffFor, STAGES } from "./billingView"
+import { QrTagPreview } from "./QrTagPreview"
 
 export function OrderCard({
   order,
@@ -27,18 +29,32 @@ export function OrderCard({
       ? STAGES.indexOf(currentStage)
       : -1
   const overdue = isOrderOverdue(order, getToday())
+  const [tagOpen, setTagOpen] = useState(false)
+  const qr = (
+    <QRCodeSVG
+      value={buildScanLink(order.id)}
+      size={52}
+      level="M"
+      title={`QR code for ${order.id}`}
+      className="shrink-0 rounded bg-white p-1"
+    />
+  )
 
   return (
     <article className={`production-card ${overdue ? "overdue" : ""}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <QRCodeSVG
-            value={buildScanLink(order.id)}
-            size={52}
-            level="M"
-            title={`QR code for ${order.id}`}
-            className="shrink-0 rounded bg-white p-1"
-          />
+          {showSimulateScan ? (
+            <button
+              type="button"
+              className="shrink-0 cursor-zoom-in rounded"
+              aria-label={`Show the QR tag for ${order.id}`}
+              title="Show the printable QR tag"
+              onClick={() => setTagOpen(true)}
+            >
+              {qr}
+            </button>
+          ) : qr}
           <span className="eyebrow break-all">{order.id}</span>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
@@ -96,6 +112,9 @@ export function OrderCard({
       )}
       {currentStage && (
         <span className="sr-only">Current stage: {currentStage}</span>
+      )}
+      {tagOpen && (
+        <QrTagPreview order={order} customerName={customer?.name} onClose={() => setTagOpen(false)} />
       )}
     </article>
   )

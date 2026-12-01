@@ -676,7 +676,8 @@ function createBillingStoreState(
           throw new Error(messages[result.reason])
         }
 
-        const timestamp = now().toISOString()
+        // Same demo-day clock as orders and payments, so stage history lines up with them.
+        const timestamp = getTodayTimestamp(now())
         const completedOrder: Order = {
           ...result.order,
           stageLog: [
@@ -703,7 +704,7 @@ function createBillingStoreState(
 
                 { orderId, order: completedOrder },
 
-                timestamp,
+                now().toISOString(),
               ),
               ]
             : state.queuedActions
